@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل المجاميع العملية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fffced;--text:#1b2a41;--accent:#0b3c5d;--yellow:#ffe148;--input:#f5f8fb;--border:#c9d6e2;--ok:#2e7d32;--full:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;font-size:17px}
+  .wrap{max-width:640px;margin:0 auto;padding-bottom:40px}
+  .cover{width:100%;height:190px;object-fit:cover;object-position:50% 31%;display:block}
+  .pad{padding:0 20px}
+  h1{font-size:26px;color:var(--accent);margin:22px 0 6px}
+  p.sub{margin:0 0 20px;opacity:.85}
+  label.q{display:block;font-weight:700;margin:18px 0 6px}
+  input[type=text]{width:100%;height:48px;padding:0 14px;font:inherit;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text)}
+  input[type=text]:focus{outline:2px solid var(--accent)}
+  .hint{font-size:14px;margin-top:5px;min-height:20px}
+  .hint.bad{color:var(--full)} .hint.good{color:var(--ok)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg button{height:52px;font:inherit;font-weight:700;font-size:19px;border:2px solid var(--border);background:var(--input);border-radius:8px;color:var(--text);cursor:pointer}
+  .seg button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+  .seg button:disabled{opacity:.5;cursor:not-allowed}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{border:2px solid var(--border);background:var(--input);border-radius:10px;padding:12px;cursor:pointer;text-align:center;font:inherit;color:var(--text)}
+  .card .g{font-weight:700;font-size:20px}
+  .card .n{font-size:15px;margin:2px 0 8px}
+  .bar{height:8px;background:#dfe7ee;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+  .card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+  .card.full{opacity:.6;cursor:not-allowed;border-color:var(--full)}
+  .card.full .n{color:var(--full);font-weight:700}
+  .card.full .bar i{background:var(--full)}
+  .notice{background:#fde7e5;color:var(--full);border-radius:8px;padding:10px 14px;margin-top:12px;font-weight:600}
+  .live{font-size:13px;opacity:.7;margin-top:10px;text-align:center}
+  .submit{width:100%;height:48px;margin-top:24px;font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--accent);color:var(--yellow);cursor:pointer;font-size:18px}
+  .submit:disabled{opacity:.5;cursor:wait}
+  .err{color:var(--full);font-weight:600;margin-top:12px}
+  .done{text-align:center;padding:30px 10px}
+  .done h2{color:var(--accent)}
+  .done .big{display:inline-block;margin-top:8px;padding:10px 26px;border-radius:10px;background:var(--accent);color:var(--yellow);font-size:28px;font-weight:700}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="cover" alt="" src="https://storage.tally.so/e6abea65-4b94-4bcc-b35a-795f684ca85a/IMG_9929.PNG">
+  <div class="pad">
+    <div id="form">
+      <h1>تسجيل المجاميع العملية</h1>
+      <p class="sub">اكتب اسمك الرباعي، ثم اختر الكروب. العدد الأقصى لكل كروب 30 طالباً، والأعداد أدناه تتحدث مباشرة.</p>
+
+      <label class="q" for="name">اسم الطالب الرباعي</label>
+      <input type="text" id="name" autocomplete="off" placeholder="مثال: عبد الله محمد علي محسن">
+
+      <label class="q" for="name2">أعد كتابة الاسم الرباعي</label>
+      <input type="text" id="name2" autocomplete="off" placeholder="أعد كتابة الاسم نفسه للتأكيد">
+      <div class="hint" id="nameHint"></div>
+
+      <label class="q">اختر المجموعة</label>
+      <div class="seg">
+        <button type="button" id="segA" data-s="A">A</button>
+        <button type="button" id="segB" data-s="B">B</button>
+      </div>
+      <div class="notice" id="aFull" hidden>العدد ممتلئ في جميع كروبات A، يرجى التسجيل في كروبات B.</div>
+
+      <div id="groupsWrap" hidden>
+        <label class="q">اختر الكروب</label>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div class="live" id="live">جارٍ تحميل الأعداد…</div>
+
+      <div class="err" id="err" hidden></div>
+      <button class="submit" id="send" type="button">إرسال</button>
+    </div>
+
+    <div class="done" id="done" hidden>
+      <h2>تم تسجيلك بنجاح ✅</h2>
+      <p>تم تسجيل اسمك في الكروب</p>
+      <div class="big" id="doneGroup"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const GROUPS = {A:['A1','A2','A3','A4','A5','A6'], B:['B1','B2','B3','B4','B5','B6']};
+const API = 'https://script.google.com/macros/s/AKfycbyYrbzjFY_1-zklXaDSC7_rgXCm6EKjeCafyY-H7TUqfMjMtkVg8aTSIpf_Qej_uG2dZg/exec';
+let CAP = 30, counts = {}, series = null, group = null, busy = false;
+const $ = id => document.getElementById(id);
+
+const norm = s => s.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي')
+  .replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();
+
+function checkNames(){
+  const a = $('name').value, b = $('name2').value, h = $('nameHint');
+  if (!b){ h.textContent=''; h.className='hint'; return false; }
+  if (norm(a) === norm(b)){
+    if (a.trim().split(/\s+/).length < 4){ h.textContent='اكتب الاسم الرباعي كاملاً.'; h.className='hint bad'; return false; }
+    h.textContent='الاسمان متطابقان ✓'; h.className='hint good'; return true;
+  }
+  h.textContent='الاسمان غير متطابقين.'; h.className='hint bad'; return false;
+}
+$('name').addEventListener('input', checkNames);
+$('name2').addEventListener('input', checkNames);
+
+const isFull = g => (counts[g] || 0) >= CAP;
+const allAFull = () => GROUPS.A.every(isFull);
+
+function render(){
+  const aFull = Object.keys(counts).length && allAFull();
+  $('aFull').hidden = !aFull;
+  $('segA').disabled = false;
+  $('segA').textContent = aFull ? 'A (ممتلئ)' : 'A';
+  ['A','B'].forEach(s => $('seg'+s).classList.toggle('on', series === s));
+  if (series === 'A' && aFull){ series = null; group = null; $('segA').classList.remove('on'); }
+  $('groupsWrap').hidden = !series;
+  if (group && isFull(group)) group = null;
+  const grid = $('grid'); grid.innerHTML = '';
+  (series ? GROUPS[series] : []).forEach(g => {
+    const n = counts[g] || 0, full = n >= CAP;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card' + (full ? ' full' : '') + (group === g ? ' sel' : '');
+    b.innerHTML = '<div class="g"></div><div class="n"></div><div class="bar"><i></i></div>';
+    b.querySelector('.g').textContent = g;
+    b.querySelector('.n').textContent = full ? 'العدد ممتلئ' : n + ' من ' + CAP;
+    b.querySelector('i').style.width = Math.min(100, n / CAP * 100) + '%';
+    if (!full) b.onclick = () => { group = g; render(); };
+    grid.appendChild(b);
+  });
+}
+['A','B'].forEach(s => $('seg'+s).onclick = () => {
+  if (s === 'A' && allAFull()){ render(); return; }
+  series = s; group = null; render();
+});
+
+function applyCounts(res){
+  if (!res) return;
+  counts = res.counts; CAP = res.capacity || CAP;
+  $('live').textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-IQ') + ' (يتحدث تلقائياً)';
+  render();
+}
+function refresh(){
+  if (busy) return;
+  fetch(API + '?action=counts').then(r => r.json()).then(applyCounts).catch(() => {});
+}
+refresh(); setInterval(refresh, 8000);
+
+function showErr(m){ const e=$('err'); e.textContent=m; e.hidden=!m; }
+
+$('send').onclick = () => {
+  showErr('');
+  if (!checkNames()) return showErr('تأكد من كتابة الاسم الرباعي وتطابقه مع إعادة الكتابة.');
+  if (!group) return showErr('اختر الكروب أولاً.');
+  busy = true; $('send').disabled = true; $('send').textContent = 'جارٍ الإرسال…';
+  const done = () => { busy = false; $('send').disabled = false; $('send').textContent = 'إرسال'; };
+  fetch(API, {
+    method: 'POST',
+    body: JSON.stringify({ name: $('name').value, confirmName: $('name2').value, group })
+  })
+    .then(r => r.json())
+    .then(r => {
+      done();
+      if (r.counts) applyCounts({counts: r.counts});
+      if (r.ok){ $('form').hidden = true; $('done').hidden = false; $('doneGroup').textContent = r.group; return; }
+      showErr(r.msg);
+    })
+    .catch(() => { done(); showErr('حدث خطأ في الاتصال، حاول مرة أخرى.'); });
+};
+</script>
+</body>
+</html>
