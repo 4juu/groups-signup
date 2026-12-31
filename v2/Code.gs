@@ -99,7 +99,7 @@ function rows_(sh) {
   const last = sh ? sh.getLastRow() : 0;
   if (last < 2) return [];
   return sh.getRange(2, 1, last - 1, 4).getValues().map(r => ({
-    name: String(r[1]), group: String(r[2]).trim().toUpperCase(), rid: String(r[3] || '')
+    at: r[0] instanceof Date ? r[0].getTime() : 0, name: String(r[1]), group: String(r[2]).trim().toUpperCase(), rid: String(r[3] || '')
   }));
 }
 
@@ -161,7 +161,8 @@ function password_() {
 
 function adminData_(sh) {
   const rows = rows_(sh), s = settings_();
-  const students = rows.map((r, i) => ({ row: i + 2, name: r.name, group: r.group })).filter(x => x.name.trim());
+  const students = rows.map((r, i) => ({ row: i + 2, name: r.name, group: r.group, at: r.at,
+    k3: parts_(r.name).slice(0, 3).join('|') })).filter(x => x.name.trim());
   return { ok: true, students: students, counts: count_(rows), capacity: CAPACITY, groups: GROUPS,
     open: s.open, openAt: s.openAt, closeAt: s.closeAt, state: state_(s) };
 }
@@ -172,6 +173,7 @@ function admin_(d) {
     Utilities.sleep(1500);   // إبطاء محاولات التخمين
     return { ok: false, auth: true, msg: 'كلمة السر غير صحيحة.' };
   }
+  if (d.op === 'list') return adminData_(sheet_(true));   // قراءة فقط: بدون قفل حتى لا يتأخر تسجيل الطلبة
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return { ok: false, msg: 'الخادم مزدحم، حاول مرة أخرى.' };
   try {
@@ -197,7 +199,7 @@ function admin_(d) {
           return { ok: false, full: true, msg: 'الكروب ' + d.to + ' ممتلئ.' };
         sh.getRange(d.row, 3).setValue(d.to);
       }
-    } else if (d.op !== 'list') return { ok: false, msg: 'طلب غير معروف.' };
+    } else return { ok: false, msg: 'طلب غير معروف.' };
     SpreadsheetApp.flush();
     CacheService.getScriptCache().remove(CACHE_KEY);
     return adminData_(sh);
