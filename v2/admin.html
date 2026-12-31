@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>إدارة المجاميع العملية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fffced;--text:#1b2a41;--accent:#0b3c5d;--yellow:#ffe148;--card:#f5f8fb;--border:#c9d6e2;--ok:#2e7d32;--bad:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;font-size:16px}
+  .wrap{max-width:900px;margin:0 auto;padding:16px}
+  h1{font-size:22px;color:var(--accent);margin:4px 0 12px}
+  input,select,button{font:inherit;color:var(--text);min-height:46px;border-radius:8px;border:1px solid var(--border);background:#fff;padding:0 12px}
+  input,select{width:100%}
+  button{cursor:pointer;font-weight:700}
+  button:disabled{opacity:.5}
+  .main{background:var(--accent);color:var(--yellow);border-color:var(--accent)}
+  .red{color:var(--bad);border-color:var(--bad)}
+  .box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+  .row{display:grid;gap:10px;grid-template-columns:1fr}
+  label{display:block;font-weight:700;margin-bottom:4px;font-size:14px}
+  .groups{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);margin-bottom:14px}
+  .groups button{padding:8px;background:var(--card);line-height:1.4}
+  .groups button.on{background:var(--accent);color:#fff}
+  .groups small{display:block;font-weight:400}
+  .st{display:grid;grid-template-columns:1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--border)}
+  .st .nm{font-weight:700;overflow-wrap:anywhere}
+  .st .act{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .msg{font-weight:700;margin:8px 0;min-height:24px}
+  .msg.bad{color:var(--bad)} .msg.good{color:var(--ok)}
+  @media(min-width:640px){
+    .row{grid-template-columns:1fr 1fr}
+    .groups{grid-template-columns:repeat(6,1fr)}
+    .st{grid-template-columns:1fr 260px;align-items:center}
+  }
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>إدارة المجاميع العملية</h1>
+  <div class="msg" id="msg" role="status"></div>
+
+  <form class="box" id="login">
+    <label for="pass">كلمة السر</label>
+    <input id="pass" type="password" autocomplete="current-password" dir="ltr">
+    <p><button class="main" style="width:100%">دخول</button></p>
+  </form>
+
+  <div id="app" hidden>
+    <div class="box">
+      <p id="state" style="margin:0 0 10px;font-weight:700"></p>
+      <button id="toggle" style="width:100%"></button>
+      <div class="row" style="margin-top:12px">
+        <div><label for="openAt">وقت الفتح (اختياري)</label><input id="openAt" type="datetime-local"></div>
+        <div><label for="closeAt">وقت الإغلاق (اختياري)</label><input id="closeAt" type="datetime-local"></div>
+      </div>
+      <p style="margin:10px 0 0"><button class="main" id="saveTimes" style="width:100%">حفظ الأوقات</button></p>
+    </div>
+
+    <div class="groups" id="groups"></div>
+    <div class="box">
+      <input id="q" type="search" placeholder="ابحث عن اسم">
+      <p id="total" style="margin:10px 0 0"></p>
+      <div id="list"></div>
+    </div>
+    <p><button id="reload" style="width:100%">تحديث</button></p>
+    <p><button id="logout" style="width:100%">خروج</button></p>
+  </div>
+</div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwu0gMbzaZIF1qFqUqyxE4sRfea2fcHFlgSllI5vcKla36vRHxjB8zlDlH5QO8rmd7e4A/exec';
+const $ = id => document.getElementById(id);
+let pass = '', data = null, filter = '', busy = false;
+try { pass = sessionStorage.getItem('adm') || ''; } catch (e) {}
+
+function say(m, good){ $('msg').textContent = m || ''; $('msg').className = 'msg ' + (good ? 'good' : 'bad'); }
+function setBusy(v){ busy = v; document.querySelectorAll('button,select').forEach(b => b.disabled = v); }
+
+async function call(op, extra, done){
+  if (busy) return;
+  setBusy(true); say('جارٍ التنفيذ…', true);
+  let r = null;
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 40000);
+  try { r = await (await fetch(API, {method:'POST', signal:c.signal, body: JSON.stringify({action:'admin', pass, op, ...extra})})).json(); }
+  catch (e) {}
+  clearTimeout(t); setBusy(false);
+  if (!r){ say('تعذر الاتصال. اضغط تحديث لتتأكد هل نُفّذ الطلب.'); render(); return; }
+  if (r.auth){ logout(); say(r.msg); return r; }
+  if (r.students){ data = r; show(); }
+  say(r.ok ? done : r.msg, r.ok);
+  render();
+  return r;
+}
+
+function show(){
+  try { sessionStorage.setItem('adm', pass); } catch (e) {}
+  $('login').hidden = true; $('app').hidden = false;
+  $('openAt').value = data.openAt.slice(0,16); $('closeAt').value = data.closeAt.slice(0,16);
+}
+function logout(){
+  try { sessionStorage.removeItem('adm'); } catch (e) {}
+  pass = ''; data = null; $('pass').value = ''; $('app').hidden = true; $('login').hidden = false;
+}
+
+function el(tag, text, cls){ const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function render(){
+  if (!data) return;
+  const all = [...data.groups.A, ...data.groups.B];
+  const names = {open:'التسجيل مفتوح ✅', stopped:'التسجيل متوقف ⛔', soon:'بانتظار وقت الفتح ⏳', ended:'انتهى وقت التسجيل ⛔'};
+  $('state').textContent = names[data.state];
+  $('toggle').textContent = data.open ? 'إيقاف التسجيل الآن' : 'إعادة تشغيل التسجيل';
+  $('toggle').className = data.open ? 'red' : 'main';
+  $('groups').replaceChildren(...all.map(g => {
+    const b = el('button', g, filter === g ? 'on' : '');
+    b.type = 'button';
+    b.append(el('small', data.counts[g] + ' من ' + data.capacity));
+    b.onclick = () => { filter = filter === g ? '' : g; render(); };
+    return b;
+  }));
+  const q = $('q').value.trim();
+  const rows = data.students.filter(s => (!filter || s.group === filter) && (!q || s.name.includes(q)));
+  $('total').textContent = 'المعروض: ' + rows.length + ' من ' + data.students.length + (filter ? ' — كروب ' + filter + ' (اضغط الكروب ثانية لعرض الكل)' : '');
+  $('list').replaceChildren(...rows.map(s => {
+    const box = el('div', undefined, 'st'), act = el('div', undefined, 'act'), sel = el('select'), del = el('button', 'حذف', 'red');
+    sel.setAttribute('aria-label', 'نقل ' + s.name);
+    all.forEach(g => { const o = el('option', g === s.group ? 'الكروب ' + g : 'انقل إلى ' + g); o.value = g; sel.append(o); });
+    sel.value = s.group;
+    sel.onchange = () => move(s, sel.value);
+    del.type = 'button';
+    del.onclick = () => {
+      if (confirm('حذف «' + s.name + '» من ' + s.group + '؟ لا يمكن التراجع.'))
+        call('delete', {row:s.row, name:s.name, from:s.group}, 'تم الحذف.');
+    };
+    act.append(sel, del); box.append(el('div', s.name, 'nm'), act);
+    return box;
+  }));
+}
+
+async function move(s, to){
+  if (!confirm('نقل «' + s.name + '» من ' + s.group + ' إلى ' + to + '؟')) return render();
+  const args = {row:s.row, name:s.name, from:s.group, to};
+  const r = await call('move', args, 'تم النقل إلى ' + to + '.');
+  if (r && r.full && confirm(r.msg + ' هل تنقله رغم ذلك؟ (سيزيد العدد عن الحد)'))
+    call('move', {...args, force:true}, 'تم النقل إلى ' + to + '.');
+}
+
+const stamp = v => v ? v + ':00+03:00' : '';   // توقيت بغداد
+$('login').onsubmit = e => { e.preventDefault(); pass = $('pass').value.trim(); call('list', {}, ''); };
+$('toggle').onclick = () => {
+  if (data.open && !confirm('إيقاف التسجيل الآن؟')) return;
+  call('settings', {open: !data.open, openAt: data.openAt, closeAt: data.closeAt}, 'تم.');
+};
+$('saveTimes').onclick = () => call('settings', {open: data.open, openAt: stamp($('openAt').value), closeAt: stamp($('closeAt').value)}, 'تم حفظ الأوقات.');
+$('reload').onclick = () => call('list', {}, 'تم التحديث.');
+$('logout').onclick = () => { logout(); say(''); };
+$('q').oninput = render;
+if (pass) call('list', {}, '');
+</script>
+</body>
+</html>

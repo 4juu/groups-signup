@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل المجاميع العملية</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="تسجيل المجاميع العملية - كلية الصيدلة">
+<meta property="og:description" content="اختر كروبك واطّلع على الأعداد مباشرة (35 طالباً لكل كروب)">
+<meta property="og:image" content="https://storage.tally.so/e6abea65-4b94-4bcc-b35a-795f684ca85a/IMG_9929.PNG">
+<meta property="og:url" content="https://4juu.github.io/groups-signup/v2/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://storage.tally.so/e6abea65-4b94-4bcc-b35a-795f684ca85a/IMG_9929.PNG">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fffced;--text:#1b2a41;--accent:#0b3c5d;--yellow:#ffe148;--input:#f5f8fb;--border:#c9d6e2;--ok:#2e7d32;--full:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;font-size:17px}
+  .wrap{max-width:640px;margin:0 auto;padding-bottom:40px}
+  .cover{width:100%;height:190px;object-fit:cover;object-position:50% 31%;display:block}
+  .pad{padding:0 20px}
+  h1{font-size:26px;color:var(--accent);margin:22px 0 6px}
+  p.sub{margin:0 0 20px;opacity:.85}
+  label.q{display:block;font-weight:700;margin:18px 0 6px}
+  input[type=text]{width:100%;height:48px;padding:0 14px;font:inherit;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text)}
+  input[type=text]:focus{outline:2px solid var(--accent)}
+  .hint{font-size:14px;margin-top:5px;min-height:20px}
+  .hint.bad{color:var(--full)} .hint.good{color:var(--ok)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg button{height:52px;font:inherit;font-weight:700;font-size:19px;border:2px solid var(--border);background:var(--input);border-radius:8px;color:var(--text);cursor:pointer}
+  .seg button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+  .seg button:disabled{opacity:.5;cursor:not-allowed}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{border:2px solid var(--border);background:var(--input);border-radius:10px;padding:12px;cursor:pointer;text-align:center;font:inherit;color:var(--text)}
+  .card .g{font-weight:700;font-size:20px}
+  .card .n{font-size:15px;margin:2px 0 8px}
+  .bar{height:8px;background:#dfe7ee;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+  .card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+  .card.full{opacity:.6;cursor:not-allowed;border-color:var(--full)}
+  .card.full .n{color:var(--full);font-weight:700}
+  .card.full .bar i{background:var(--full)}
+  .notice{background:#fde7e5;color:var(--full);border-radius:8px;padding:10px 14px;margin-top:12px;font-weight:600}
+  .live{font-size:13px;opacity:.7;margin-top:10px;text-align:center}
+  .submit{width:100%;height:48px;margin-top:24px;font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--accent);color:var(--yellow);cursor:pointer;font-size:18px}
+  .submit:disabled{opacity:.5;cursor:wait}
+  .err{color:var(--full);font-weight:600;margin-top:12px}
+  .done{text-align:center;padding:30px 10px}
+  .done h2{color:var(--accent)}
+  .done .big{display:inline-block;margin-top:8px;padding:10px 26px;border-radius:10px;background:var(--accent);color:var(--yellow);font-size:28px;font-weight:700}
+  [hidden]{display:none!important}
+  .card:disabled{cursor:not-allowed;opacity:.6}
+  .card .left{font-size:13px;opacity:.75;margin-top:6px}
+  .seg button{height:auto;padding:8px}
+  .seg small{display:block;font-size:13px;font-weight:400}
+  input.bad{border-color:var(--full)} input.good{border-color:var(--ok)}
+  .link{background:none;border:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer;margin-top:14px}
+  .modal{position:fixed;inset:0;background:rgba(10,20,35,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+  .box{background:var(--bg);border-radius:12px;padding:20px;width:100%;max-width:420px;text-align:center}
+  .box .nm{font-weight:700;font-size:19px;margin:8px 0}
+  .box .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .box .two button{margin-top:14px}
+  .ghost{background:var(--input)!important;color:var(--text)!important;border:1px solid var(--border)!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="cover" alt="كلية الصيدلة" src="https://storage.tally.so/e6abea65-4b94-4bcc-b35a-795f684ca85a/IMG_9929.PNG">
+  <div class="pad">
+    <form id="form" novalidate>
+      <h1>تسجيل المجاميع العملية</h1>
+      <p class="sub">اكتب اسمك الرباعي مرتين، ثم اختر كروبك. كل كروب يتسع لـ 35 طالباً.</p>
+
+      <div class="notice" id="closed" role="status" hidden></div>
+
+      <label class="q" for="name">1. اسمك الرباعي</label>
+      <input type="text" id="name" autocomplete="off" maxlength="80" placeholder="مثال: عبد الله محمد علي محسن">
+      <div class="hint" id="h1"></div>
+
+      <label class="q" for="name2">2. أعد كتابة الاسم</label>
+      <input type="text" id="name2" autocomplete="off" maxlength="80" placeholder="اكتبه بيدك مرة ثانية">
+      <div class="hint" id="h2"></div>
+
+      <label class="q">3. اختر المجموعة</label>
+      <div class="seg">
+        <button type="button" id="segA" aria-pressed="false">A<small></small></button>
+        <button type="button" id="segB" aria-pressed="false">B<small></small></button>
+      </div>
+      <div class="notice" id="notice" role="alert" hidden></div>
+
+      <div id="groupsWrap" hidden>
+        <label class="q">4. اختر الكروب</label>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div class="live" id="live">جارٍ تحميل الأعداد…</div>
+      <button class="link" type="button" id="retry" hidden>إعادة تحميل الأعداد</button>
+
+      <div class="err" id="err" role="alert" hidden></div>
+      <button class="submit" id="send" type="submit">تسجيل</button>
+    </form>
+
+    <div class="done" id="done" hidden>
+      <h2 id="doneTitle"></h2>
+      <p id="doneName"></p>
+      <div class="big" id="doneGroup"></div>
+      <p>التقط صورة لهذه الشاشة للاحتفاظ بها.</p>
+      <button class="link" type="button" id="another">تسجيل طالب آخر</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="box" role="dialog" aria-modal="true">
+    <div>تأكد قبل الإرسال، لا يمكنك التغيير بعده</div>
+    <div class="nm" id="cName"></div>
+    <div>الكروب: <b id="cGroup"></b></div>
+    <div class="two">
+      <button type="button" class="submit" id="yes">تأكيد</button>
+      <button type="button" class="submit ghost" id="no">رجوع</button>
+    </div>
+  </div>
+</div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwu0gMbzaZIF1qFqUqyxE4sRfea2fcHFlgSllI5vcKla36vRHxjB8zlDlH5QO8rmd7e4A/exec';
+const GROUPS = {A:['A1','A2','A3'], B:['B1','B2','B3']};
+// تنظيف الاسم: حذف الرموز المخفية والمسافات الزائدة
+function clean_(s) {
+  return String(s || '')
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// توحيد الحروف حتى لا يتكرر الاسم بكتابة مختلفة
+function normalize_(s) {
+  return clean_(s)
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/[ىیئ]/g, 'ي')
+    .replace(/[ةہھە]/g, 'ه')
+    .replace(/ک/g, 'ك')
+    .replace(/ؤ/g, 'و')
+    .toLowerCase();
+}
+
+// أجزاء الاسم مع دمج المركّب (عبد الله، أبو الحسن، صلاح الدين) كاسم واحد
+function parts_(s) {
+  const w = normalize_(s).split(' ').filter(String);
+  const out = [];
+  for (let i = 0; i < w.length; i++) {
+    let p = w[i];
+    while (/^(عبد|ابو|ال)$/.test(p) && i + 1 < w.length) p += w[++i];
+    if (/^(الدين|الله)$/.test(p) && out.length) out[out.length - 1] += p;
+    else out.push(p);
+  }
+  return out;
+}
+
+// مفتاح الطالب = أول أربعة أسماء (إضافة اللقب لا تنشئ تسجيلاً ثانياً)
+function key_(s) { return parts_(s).slice(0, 4).join('|'); }
+
+function validateName_(name) {
+  if (name.length > 80) return 'الاسم طويل جداً.';
+  if (!/^[\u0621-\u065F\u0670-\u06D3\u06D5A-Za-z ]+$/.test(name))
+    return 'اكتب الاسم بالحروف فقط، بدون أرقام أو رموز.';
+  const p = parts_(name);
+  if (p.length < 4 || p.some(x => x.length < 2)) return 'يرجى كتابة الاسم الرباعي كاملاً.';
+  return '';
+}
+
+const STORE = 'groups-signup-v2';
+let info = {state:'open'}, CAP = 35, counts = null, series = null, group = null, busy = false, note = '';
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function api(body){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 40000);
+  try {
+    const r = await fetch(API, body ? {method:'POST', body, signal:c.signal} : {signal:c.signal, cache:'no-store'});
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+function hint(input, el, msg, good){
+  $(el).textContent = msg;
+  $(el).className = 'hint ' + (good ? 'good' : 'bad');
+  $(input).className = !msg ? '' : good ? 'good' : 'bad';
+}
+function checkNames(final){
+  const a = clean_($('name').value), b = clean_($('name2').value);
+  const bad = validateName_(a);
+  const same = normalize_(a) === normalize_(b);
+  // لا نعرض الخطأ أثناء الكتابة، بل بعد مغادرة الحقل أو عند الإرسال
+  if (!bad) hint('name','h1','✓', true);
+  else if (final || (a && document.activeElement !== $('name'))) hint('name','h1', bad);
+  else hint('name','h1','');
+  if (b && same && !bad) hint('name2','h2','الاسمان متطابقان ✓', true);
+  else if (final || (b && !normalize_(a).startsWith(normalize_(b))) || (b && !same && document.activeElement !== $('name2')))
+    hint('name2','h2','الاسمان غير متطابقين.');
+  else hint('name2','h2','');
+  return !bad && same;
+}
+['name','name2'].forEach(i => ['input','blur'].forEach(ev => $(i).addEventListener(ev, () => checkNames(false))));
+['paste','drop'].forEach(ev => $('name2').addEventListener(ev, e => { e.preventDefault(); hint('name2','h2','اللصق غير مسموح، اكتب الاسم بيدك.'); }));
+
+const left = g => Math.max(0, CAP - (counts[g] || 0));
+const seriesLeft = s => GROUPS[s].reduce((n,g) => n + left(g), 0);
+
+function render(){
+  if (!counts) return;
+  if (group && !left(group)){ note = 'امتلأ الكروب ' + group + ' للتو، اختر كروباً آخر.'; group = null; }
+  const full = {A: !seriesLeft('A'), B: !seriesLeft('B')};
+  if (series && full[series]){ series = null; group = null; }
+  ['A','B'].forEach(s => {
+    const b = $('seg'+s);
+    b.disabled = full[s];
+    b.classList.toggle('on', series === s);
+    b.setAttribute('aria-pressed', series === s);
+    b.querySelector('small').textContent = full[s] ? 'ممتلئ' : 'المقاعد المتبقية: ' + seriesLeft(s);
+  });
+  let msg = note;
+  if (full.A && full.B) msg = 'اكتمل التسجيل، جميع الكروبات ممتلئة. راجع عمادة الكلية.';
+  else if (full.A) msg = 'العدد ممتلئ في جميع كروبات A، يرجى التسجيل في كروبات B.';
+  else if (full.B) msg = 'العدد ممتلئ في جميع كروبات B، يرجى التسجيل في كروبات A.';
+  $('notice').textContent = msg; $('notice').hidden = !msg;
+  $('send').disabled = busy || (full.A && full.B) || info.state !== 'open';
+  let c = '';
+  if (info.state === 'stopped') c = 'التسجيل متوقف حالياً.';
+  else if (info.state === 'soon') c = 'يبدأ التسجيل: ' + when(info.openAt);
+  else if (info.state === 'ended') c = 'انتهى وقت التسجيل.';
+  else if (info.closeAt) c = 'يُغلق التسجيل: ' + when(info.closeAt);
+  $('closed').textContent = c; $('closed').hidden = !c;
+  $('groupsWrap').hidden = !series;
+  const grid = $('grid'); grid.innerHTML = '';
+  (series ? GROUPS[series] : []).forEach(g => {
+    const n = counts[g] || 0, b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card' + (!left(g) ? ' full' : '') + (group === g ? ' sel' : '');
+    b.disabled = !left(g);
+    b.setAttribute('aria-pressed', group === g);
+    b.innerHTML = '<div class="g"></div><div class="n"></div><div class="bar"><i></i></div><div class="left"></div>';
+    b.querySelector('.g').textContent = g;
+    b.querySelector('.n').textContent = n + ' من ' + CAP;
+    b.querySelector('.left').textContent = left(g) ? 'متبقي ' + left(g) : 'العدد ممتلئ';
+    b.querySelector('i').style.width = Math.min(100, n / CAP * 100) + '%';
+    b.onclick = () => { group = g; note = ''; showErr(''); render(); };
+    grid.appendChild(b);
+  });
+}
+['A','B'].forEach(s => $('seg'+s).onclick = () => {
+  if (!counts) return;
+  series = s; group = null; note = ''; render();
+});
+
+const when = t => new Date(t).toLocaleString('ar-IQ', {timeZone:'Asia/Baghdad', weekday:'long', day:'numeric', month:'numeric', hour:'numeric', minute:'2-digit'});
+function applyCounts(res){
+  if (!res || !res.counts) throw new Error('bad response');
+  counts = res.counts; CAP = res.capacity || CAP;
+  if (res.state) info = res;
+  $('retry').hidden = true;
+  $('live').textContent = 'الأعداد محدّثة: ' + new Date().toLocaleTimeString('ar-IQ');
+  render();
+}
+async function refresh(){
+  if (busy) return;
+  try { applyCounts(await api()); }
+  catch (e) {
+    $('live').textContent = 'تعذر تحميل الأعداد، تأكد من الإنترنت.';
+    $('retry').hidden = false;
+  }
+}
+$('retry').onclick = () => { $('live').textContent = 'جارٍ تحميل الأعداد…'; refresh(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+function showErr(m){ $('err').textContent = m; $('err').hidden = !m; }
+
+function showDone(rec, already){
+  $('form').hidden = true; $('done').hidden = false;
+  $('doneTitle').textContent = already ? 'اسمك مسجَّل مسبقاً' : 'تم تسجيلك بنجاح ✅';
+  $('doneName').textContent = rec.name;
+  $('doneGroup').textContent = rec.group;
+}
+function save(rec){ try { localStorage.setItem(STORE, JSON.stringify(rec)); } catch (e) {} }
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (busy) return;
+  showErr('');
+  if (!checkNames(true)) return showErr('صحّح الاسم أولاً.');
+  if (!counts) return showErr('انتظر تحميل الأعداد.');
+  if (!group) return showErr('اختر المجموعة ثم الكروب.');
+  $('cName').textContent = clean_($('name').value);
+  $('cGroup').textContent = group;
+  $('modal').hidden = false;
+});
+$('no').onclick = () => { $('modal').hidden = true; };
+$('yes').onclick = async () => {
+  if (busy) return;
+  $('modal').hidden = true;
+  if (!group) return showErr('اختر الكروب من جديد.');
+  const name = clean_($('name').value), chosen = group;
+  const rid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const body = JSON.stringify({name, confirmName: $('name2').value, group: chosen, rid});
+  busy = true; $('send').disabled = true; $('send').textContent = 'جارٍ التسجيل… لا تغلق الصفحة';
+  let r = null;
+  for (let i = 0; i < 4; i++){
+    try { r = await api(body); if (!r.busy) break; }
+    catch (e) { r = null; }   // قد يكون التسجيل تم وضاع الرد، رقم الطلب يحمي من التكرار
+    if (i < 3) await wait(1500 * (i + 1) + Math.random() * 1500);
+  }
+  busy = false; $('send').textContent = 'تسجيل';
+  if (r && r.counts) applyCounts({counts: r.counts});
+  render();
+  if (r && (r.ok || r.dup)){
+    const rec = {name, group: r.group};
+    save(rec);
+    note = ''; group = null;
+    return showDone(rec, !!r.dup);
+  }
+  if (r && r.closed){ showErr(r.msg); return refresh(); }
+  if (r && r.full){ note = r.msg; group = null; render(); return showErr(r.msg); }
+  showErr(r && !r.busy ? r.msg : 'تعذر التسجيل بسبب الزحام أو ضعف الإنترنت. اضغط تسجيل مرة أخرى، لن يتكرر اسمك.');
+};
+$('another').onclick = () => {
+  try { localStorage.removeItem(STORE); } catch (e) {}
+  $('form').reset(); group = null; series = null; note = '';
+  ['name','name2'].forEach(i => $(i).className = ''); $('h1').textContent = $('h2').textContent = '';
+  $('done').hidden = true; $('form').hidden = false; render(); refresh();
+};
+
+try { const rec = JSON.parse(localStorage.getItem(STORE)); if (rec && rec.group) showDone(rec, false); } catch (e) {}
+refresh();
+(function loop(){ setTimeout(() => { if (!document.hidden) refresh(); loop(); }, 15000 + Math.random() * 5000); })();
+</script>
+</body>
+</html>
