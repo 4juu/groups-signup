@@ -35,6 +35,13 @@
     .groups{grid-template-columns:repeat(6,1fr)}
     .st{grid-template-columns:1fr 260px;align-items:center}
   }
+  .bell{width:100%;margin-bottom:14px;background:var(--card)}
+  .bell.warn{background:#fff1c2;border-color:#b26a00;color:#7a4a00}
+  .alerts{border:2px solid #b26a00;background:#fff8e1}
+  .pair{border-top:1px solid var(--border);padding:10px 0}
+  .dupr{display:grid;gap:4px;padding:8px 0}
+  .dupr b{overflow-wrap:anywhere}
+  .dupr button{width:100%}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -50,6 +57,8 @@
   </form>
 
   <div id="app" hidden>
+    <button type="button" class="bell" id="bell" aria-controls="alerts"></button>
+    <div class="box alerts" id="alerts" role="alert" hidden></div>
     <div class="box">
       <p id="state" style="margin:0 0 10px;font-weight:700"></p>
       <button id="toggle" style="width:100%"></button>
@@ -74,6 +83,7 @@
 const API = 'https://script.google.com/macros/s/AKfycbwu0gMbzaZIF1qFqUqyxE4sRfea2fcHFlgSllI5vcKla36vRHxjB8zlDlH5QO8rmd7e4A/exec';
 const $ = id => document.getElementById(id);
 let pass = '', data = null, filter = '', busy = false;
+let seq = 0, polling = false, hideAlerts = false, seen = '';
 try { pass = sessionStorage.getItem('adm') || ''; } catch (e) {}
 
 function say(m, good){ $('msg').textContent = m || ''; $('msg').className = 'msg ' + (good ? 'good' : 'bad'); }
@@ -81,6 +91,7 @@ function setBusy(v){ busy = v; document.querySelectorAll('button,select').forEac
 
 async function call(op, extra, done){
   if (busy) return;
+  seq++;
   setBusy(true); say('جارٍ التنفيذ…', true);
   let r = null;
   const c = new AbortController(), t = setTimeout(() => c.abort(), 40000);
@@ -107,8 +118,63 @@ function logout(){
 
 function el(tag, text, cls){ const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
 
+// تحديث مباشر كل 10 ثوانٍ بدون تعطيل الأزرار
+async function poll(){
+  const a = document.activeElement;
+  if (polling || busy || !data || document.hidden || (a && a.tagName === 'SELECT')) return;
+  polling = true;
+  const mine = seq, c = new AbortController(), t = setTimeout(() => c.abort(), 30000);
+  try {
+    const r = await (await fetch(API, {method:'POST', signal:c.signal, body: JSON.stringify({action:'admin', pass, op:'list'})})).json();
+    const sel = document.activeElement;
+    if (mine === seq && !busy && !(sel && sel.tagName === 'SELECT')){
+      if (r.auth){ logout(); say(r.msg); }
+      else if (r.students){ data = r; render(); }
+    }
+  } catch (e) {}
+  clearTimeout(t); polling = false;
+}
+
+const when = ms => ms ? new Intl.DateTimeFormat('ar-IQ-u-nu-latn', {timeZone:'Asia/Baghdad', month:'numeric', day:'numeric', hour:'numeric', minute:'2-digit', second:'2-digit'}).format(ms) : 'غير معروف';
+
+// أسماء تتطابق بأول ثلاثة أجزاء
+function duplicates(){
+  const map = new Map();
+  data.students.forEach(s => { if (!map.has(s.k3)) map.set(s.k3, []); map.get(s.k3).push(s); });
+  return [...map.values()].filter(v => v.length > 1)
+    .map(v => v.sort((a, b) => a.at - b.at || a.row - b.row))
+    .sort((a, b) => b[b.length-1].at - a[a.length-1].at);
+}
+
+function removeStudent(s){
+  if (confirm('حذف «' + s.name + '» من ' + s.group + '؟ لا يمكن التراجع.'))
+    call('delete', {row:s.row, name:s.name, from:s.group}, 'تم الحذف.');
+}
+
+function renderAlerts(){
+  const list = duplicates();
+  const sig = JSON.stringify(list.map(v => v.map(s => s.name)));
+  if (sig !== seen){ seen = sig; hideAlerts = false; }   // تنبيه جديد يظهر من نفسه
+  $('bell').textContent = list.length ? '🔔 الإشعارات (' + list.length + ') — ' + (hideAlerts ? 'إظهار' : 'إخفاء') : '🔔 لا توجد أسماء متشابهة';
+  $('bell').className = 'bell' + (list.length ? ' warn' : '');
+  $('alerts').hidden = !list.length || hideAlerts;
+  const title = el('b', '⚠️ أسماء متطابقة بأول ثلاثة أسماء');
+  $('alerts').replaceChildren(title, ...list.map(v => {
+    const box = el('div', undefined, 'pair');
+    v.forEach((s, i) => {
+      const row = el('div', undefined, 'dupr'), del = el('button', 'حذف هذا التسجيل', 'red');
+      del.type = 'button'; del.disabled = busy; del.onclick = () => removeStudent(s);
+      const order = i === 0 ? 'التقديم الأول' : i === 1 ? 'التقديم الثاني' : 'التقديم رقم ' + (i + 1);
+      row.append(el('b', s.name), el('span', order + ' — الكروب ' + s.group), el('span', 'وقت التقديم: ' + when(s.at)), del);
+      box.append(row);
+    });
+    return box;
+  }));
+}
+
 function render(){
   if (!data) return;
+  renderAlerts();
   const all = [...data.groups.A, ...data.groups.B];
   const names = {open:'التسجيل مفتوح ✅', stopped:'التسجيل متوقف ⛔', soon:'بانتظار وقت الفتح ⏳', ended:'انتهى وقت التسجيل ⛔'};
   $('state').textContent = names[data.state];
@@ -131,10 +197,7 @@ function render(){
     sel.value = s.group;
     sel.onchange = () => move(s, sel.value);
     del.type = 'button';
-    del.onclick = () => {
-      if (confirm('حذف «' + s.name + '» من ' + s.group + '؟ لا يمكن التراجع.'))
-        call('delete', {row:s.row, name:s.name, from:s.group}, 'تم الحذف.');
-    };
+    del.onclick = () => removeStudent(s);
     act.append(sel, del); box.append(el('div', s.name, 'nm'), act);
     return box;
   }));
@@ -158,6 +221,9 @@ $('saveTimes').onclick = () => call('settings', {open: data.open, openAt: stamp(
 $('reload').onclick = () => call('list', {}, 'تم التحديث.');
 $('logout').onclick = () => { logout(); say(''); };
 $('q').oninput = render;
+$('bell').onclick = () => { hideAlerts = !hideAlerts; render(); };
+setInterval(poll, 10000);
+document.addEventListener('visibilitychange', poll);
 if (pass) call('list', {}, '');
 </script>
 </body>
