@@ -164,7 +164,12 @@ function validateName_(name) {
   if (!/^[\u0621-\u065F\u0670-\u06D3\u06D5A-Za-z ]+$/.test(name))
     return 'اكتب الاسم بالحروف فقط، بدون أرقام أو رموز.';
   const p = parts_(name);
-  if (p.length < 4 || p.some(x => x.length < 2)) return 'يرجى كتابة الاسم الرباعي كاملاً.';
+  if (p.length < 4){
+    const n = p.length === 1 ? 'اسم واحد' : p.length === 2 ? 'اسمين' : '3 أسماء';
+    const joined = clean_(name).split(' ').length > p.length ? ' (الاسم المركّب مثل «عبد الله» يُحسب اسماً واحداً)' : '';
+    return 'اسمك محسوب ' + n + ' فقط' + joined + '. أضف الاسم التالي حتى يصير رباعياً.';
+  }
+  if (p.some(x => x.length < 2)) return 'اكتب كل اسم كاملاً، وليس حرفاً واحداً.';
   return '';
 }
 
