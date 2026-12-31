@@ -189,13 +189,16 @@ function hint(input, el, msg, good){
 function checkNames(final){
   const a = clean_($('name').value), b = clean_($('name2').value);
   const bad = validateName_(a);
-  const same = normalize_(a) === normalize_(b);
+  // المقارنة تتجاهل المسافات: «عبد الله» = «عبدالله»
+  const x = normalize_(a).replace(/ /g,''), y = normalize_(b).replace(/ /g,'');
+  const same = x === y;
   // لا نعرض الخطأ أثناء الكتابة، بل بعد مغادرة الحقل أو عند الإرسال
   if (!bad) hint('name','h1','✓', true);
   else if (final || (a && document.activeElement !== $('name'))) hint('name','h1', bad);
   else hint('name','h1','');
-  if (b && same && !bad) hint('name2','h2','الاسمان متطابقان ✓', true);
-  else if (final || (b && !normalize_(a).startsWith(normalize_(b))) || (b && !same && document.activeElement !== $('name2')))
+  // خطأ عدم التطابق يظهر فقط إذا اختلف الاسمان فعلاً، ومشاكل الاسم تظهر تحت الخانة الأولى
+  if (b && same) hint('name2','h2','الاسمان متطابقان ✓', true);
+  else if (!same && (final || (b && (!x.startsWith(y) || document.activeElement !== $('name2')))))
     hint('name2','h2','الاسمان غير متطابقين.');
   else hint('name2','h2','');
   return !bad && same;
@@ -286,7 +289,7 @@ $('form').addEventListener('submit', e => {
   e.preventDefault();
   if (busy) return;
   showErr('');
-  if (!checkNames(true)) return showErr('صحّح الاسم أولاً.');
+  if (!checkNames(true)) return showErr(validateName_(clean_($('name').value)) || 'الاسمان غير متطابقين، تأكد من الخانتين.');
   if (!counts) return showErr('انتظر تحميل الأعداد.');
   if (!group) return showErr('اختر المجموعة ثم الكروب.');
   $('cName').textContent = clean_($('name').value);
@@ -300,7 +303,7 @@ $('yes').onclick = async () => {
   if (!group) return showErr('اختر الكروب من جديد.');
   const name = clean_($('name').value), chosen = group;
   const rid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-  const body = JSON.stringify({name, confirmName: $('name2').value, group: chosen, rid});
+  const body = JSON.stringify({name, confirmName: name, group: chosen, rid});
   busy = true; $('send').disabled = true; $('send').textContent = 'جارٍ التسجيل… لا تغلق الصفحة';
   let r = null;
   for (let i = 0; i < 4; i++){
